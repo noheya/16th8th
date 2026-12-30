@@ -499,16 +499,8 @@
     .beat-svg {
       width: 100%;
       max-width: 210px;
-      height: 78px;
+      height: 92px;
       display: block;
-    }
-
-    .count-row {
-      margin-top: 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      letter-spacing: 0.22em;
     }
 
     .status-msg {
@@ -719,10 +711,11 @@
       // ============================================================
       // 2. SVG 記譜繪製（依標準樂理合併符槓、附點與休止符）
       // ============================================================
-      function createSixteenthSVG(hits, cssClass, variant) {
+      function createSixteenthSVG(hits, cssClass, variant, beatNumber) {
         const svgNS = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(svgNS, 'svg');
-        svg.setAttribute('viewBox', '0 0 180 76');
+        const showCount = typeof beatNumber === 'number';
+        svg.setAttribute('viewBox', showCount ? '0 0 180 94' : '0 0 180 76');
         svg.setAttribute('class', cssClass || 'beat-svg');
         svg.setAttribute('aria-hidden', 'true');
 
@@ -903,6 +896,23 @@
           }
         }
 
+        if (showCount) {
+          const labels = [String(beatNumber), 'e', '&', 'a'];
+          labels.forEach((txt, idx) => {
+            const labelNode = el('text', {
+              x: xs[idx],
+              y: 84,
+              'text-anchor': 'middle',
+              'font-size': '13.5',
+              'font-weight': idx === 0 ? '800' : '700',
+              fill: idx === 0 ? '#8C620E' : '#6E624C',
+              'font-family': '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+            });
+            labelNode.textContent = txt;
+            svg.appendChild(labelNode);
+          });
+        }
+
         return svg;
       }
 
@@ -1032,13 +1042,8 @@
             beatLabel.className = 'beat-label';
             beatLabel.textContent = `第 ${idx + 1} 拍`;
 
-            const countRow = document.createElement('span');
-            countRow.className = 'count-row';
-            countRow.textContent = `${idx + 1} e & a`;
-
             cell.appendChild(beatLabel);
-            cell.appendChild(createSixteenthSVG(item.hits, 'beat-svg'));
-            cell.appendChild(countRow);
+            cell.appendChild(createSixteenthSVG(item.hits, 'beat-svg', null, idx + 1));
             grid.appendChild(cell);
           });
 
